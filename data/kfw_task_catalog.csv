@@ -1,0 +1,56 @@
+dept_id,task_id,task_name,task_share_w,automation_rate_a,regulation_factor_R,eu_ai_act_tier,ccaf_autonomy,ccaf_usecase_pct,reg_note
+OPERATIONS,OPS_1,Loan application intake & doc extraction,0.28,0.72,0.72,Limited,HOTL,79,CCAF: Process auto 79%; GDPR PII masking
+OPERATIONS,OPS_2,Eligibility & KfW program rule checks,0.24,0.6,0.55,High-Risk,HITL,54,EU AI Act Annex III credit-adjacent; XAI required
+OPERATIONS,OPS_3,Collateral & disbursement administration,0.22,0.48,0.5,High-Risk,HITL,47,MaRisk four-eyes principle (Vier-Augen-Prinzip)
+OPERATIONS,OPS_4,Applicant & partner bank status inquiries,0.16,0.65,0.78,Limited,HOTL,73,Fouarge et al. (2025): -10% handling time via AI coaching
+OPERATIONS,OPS_5,Complex exceptions & manual escalations,0.1,0.25,0.38,High-Risk,Support,28,Mandatory human judgment & override authority
+IT,IT_1,"Software coding, refactoring & unit tests",0.3,0.68,0.8,Minimal,HOTL,75,CCAF #1 mature (42% full); AI-code cyber review
+IT,IT_2,"Incident triage, logs & L1/L2 ops",0.22,0.62,0.76,Minimal,HOTL,69,DORA operational resilience change controls
+IT,IT_3,Technical documentation & specs,0.16,0.7,0.85,Minimal,Autonomous,69,Internal-only knowledge base; low regulatory friction
+IT,IT_4,Cybersecurity & vulnerability analysis,0.17,0.52,0.62,Limited,HITL,48,DORA / adversarial AI defense controls
+IT,IT_5,Enterprise architecture & vendor alignment,0.15,0.22,0.7,Limited,Support,35,3rd-party cloud/FM concentration risk (BIS/FSB)
+CLIENT_ADVISORY,CLI_1,Client briefings & market research prep,0.25,0.66,0.8,Limited,HOTL,52,Citation checks & B2B privacy (Vecchietti 2026)
+CLIENT_ADVISORY,CLI_2,Financing proposal & term-sheet drafting,0.22,0.54,0.65,Limited,HITL,40,Moharrak & Mogaji (2025): compliance review gate
+CLIENT_ADVISORY,CLI_3,"CRM logging, call notes & follow-ups",0.18,0.72,0.75,Limited,HOTL,67,GDPR minimization; sovereign data handling
+CLIENT_ADVISORY,CLI_4,Live relationship negotiations & advisory,0.25,0.16,0.55,Limited,Support,28,High human trust & Mittelstand fiduciary role
+CLIENT_ADVISORY,CLI_5,Portfolio monitoring & covenant tracking,0.1,0.58,0.68,Limited,HITL,47,RM validation of automated early warnings
+RISK,RSK_1,Credit file summarization & spreading,0.28,0.64,0.58,High-Risk,HITL,54,MaRisk documentation & audit trail
+RISK,RSK_2,Credit scoring & rating model execution,0.22,0.46,0.32,High-Risk,HITL,54,EU AI Act Annex III; Novelli et al. scenario risk
+RISK,RSK_3,Stress testing & scenario analysis,0.2,0.52,0.52,High-Risk,HITL,39,Model governance & reproducibility
+RISK,RSK_4,Early-warning & counterparty news checks,0.15,0.66,0.74,Limited,HOTL,57,CCAF: Fraud/anomaly monitoring 57%
+RISK,RSK_5,Risk committee sign-off & vote memos,0.15,0.24,0.28,High-Risk,Support,25,Statutory human oversight & sign-off
+FINANCE,FIN_1,"Invoice, reconciliation & GL postings",0.27,0.74,0.72,Limited,HOTL,79,Internal control (IKS) & audit log
+FINANCE,FIN_2,IFRS / HGB close & financial reporting,0.24,0.52,0.48,High-Risk,HITL,37,Statutory auditability & external attestation
+FINANCE,FIN_3,Treasury & funding cash-flow forecasting,0.19,0.56,0.6,Limited,HITL,23,CCAF: Treasury & ALM 23%
+FINANCE,FIN_4,Regulatory COREP / FINREP submissions,0.16,0.48,0.38,High-Risk,HITL,22,BaFin/Bundesbank accuracy & sign-off
+FINANCE,FIN_5,Investor relations & board commentary,0.14,0.44,0.66,Limited,Support,37,Capital markets disclosure review
+COMPLIANCE,CMP_1,KYC/AML alerts & sanctions screening,0.26,0.6,0.44,High-Risk,HITL,52,CCAF: AML/KYC 52%; GwG/AMLA validation
+COMPLIANCE,CMP_2,Regulatory horizon scanning & mapping,0.2,0.66,0.62,Limited,HOTL,41,CCAF: Reg compliance 41%; legal citation check
+COMPLIANCE,CMP_3,Contract review & legal clause drafting,0.22,0.56,0.5,High-Risk,HITL,43,Attorney liability & confidentiality rules
+COMPLIANCE,CMP_4,Policy Q&A & internal guidance notes,0.16,0.62,0.66,Limited,HOTL,69,Approved RAG knowledge base only
+COMPLIANCE,CMP_5,BaFin investigations & SAR decisions,0.16,0.18,0.2,High-Risk,Support,11,Near-prohibited automation: non-delegable sign-off
+PROCUREMENT_SERVICES,PRC_1,RFP drafting & vendor bid comparisons,0.26,0.66,0.72,Limited,HOTL,69,Public procurement law (VgV/GWB) fairness
+PROCUREMENT_SERVICES,PRC_2,PO processing & supplier invoice checks,0.24,0.76,0.82,Minimal,Autonomous,79,High permissible automation; dual threshold
+PROCUREMENT_SERVICES,PRC_3,Contract & SLA renewal tracking,0.18,0.64,0.78,Minimal,HOTL,69,Standard vendor governance
+PROCUREMENT_SERVICES,PRC_4,Third-party risk & DORA questionnaires,0.14,0.54,0.58,Limited,HITL,41,BAIT/DORA & 3rd-party concentration checks
+PROCUREMENT_SERVICES,PRC_5,"Facilities, logistics & onsite ops",0.18,0.18,0.85,Minimal,Support,18,Physical onsite work limits a (not R)
+CONTROLLING,CTL_1,Data consolidation & variance checks,0.28,0.72,0.8,Minimal,HOTL,75,CCAF: Data viz 75% (77% Trad FI)
+CONTROLLING,CTL_2,Monthly MIS decks & KPI commentary,0.24,0.66,0.78,Minimal,HOTL,75,Sentinella et al. (2023): AI MCS governance
+CONTROLLING,CTL_3,"Budgeting, planning & driver modeling",0.22,0.58,0.72,Limited,HITL,37,Assumption transparency for board review
+CONTROLLING,CTL_4,Cost allocation & chargeback analysis,0.14,0.64,0.76,Minimal,HOTL,69,Internal data lineage controls
+CONTROLLING,CTL_5,Business partner challenge meetings,0.12,0.22,0.8,Minimal,Support,20,Human judgment & negotiation
+HR,HR_1,"CV screening, JDs & interview scheduling",0.24,0.6,0.4,High-Risk,HITL,45,"EU AI Act Annex III employment (worked example: a=60%, R=0.40)"
+HR,HR_2,Employee self-service & policy inquiries,0.22,0.72,0.74,Limited,HOTL,73,Works council notice & transparency
+HR,HR_3,Targeted reskilling & skill-gap mapping,0.2,0.68,0.72,Limited,HITL,45,Vyas (2026) & Muehlemann (2024): +14% apprenticeships
+HR,HR_4,"Payroll, benefits & HR admin workflows",0.16,0.56,0.56,Limited,HITL,45,GDPR sensitivity for employee personal data
+HR,HR_5,"Performance, mediation & works council",0.18,0.16,0.22,High-Risk,Support,15,Mitbestimmung (§87 BetrVG) strict human role
+STRATEGY,STR_1,"Market, peer & policy desk research",0.26,0.74,0.84,Minimal,HOTL,52,Minimal restriction; fact-check citations
+STRATEGY,STR_2,"Executive slides, briefs & drafting",0.24,0.64,0.82,Minimal,HOTL,69,Confidentiality classification check
+STRATEGY,STR_3,ESG / climate risk & CSRD synthesis,0.2,0.54,0.62,Limited,HITL,12,CCAF lowest use case (12%); CSRD auditability
+STRATEGY,STR_4,Strategic portfolio & scenario modeling,0.16,0.46,0.76,Minimal,Support,40,Executive judgment on trade-offs
+STRATEGY,STR_5,Board & political stakeholder alignment,0.14,0.18,0.74,Minimal,Support,15,Human diplomacy & accountability
+INTERNAL_AUDIT,AUD_1,Evidence sampling & anomaly detection,0.28,0.64,0.64,Limited,HITL,57,Reproducibility & audit working papers
+INTERNAL_AUDIT,AUD_2,Workpaper & test-script summarization,0.22,0.62,0.7,Limited,HOTL,69,Strict data isolation (read-only)
+INTERNAL_AUDIT,AUD_3,Audit findings & remediation tracking,0.2,0.56,0.62,Limited,HITL,41,Independent auditor review required
+INTERNAL_AUDIT,AUD_4,Control design walkthroughs & interviews,0.16,0.22,0.56,Limited,Support,24,Human professional skepticism
+INTERNAL_AUDIT,AUD_5,Formal audit opinion & BaFin reporting,0.14,0.16,0.26,High-Risk,Support,14,Non-delegable statutory audit opinion

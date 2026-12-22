@@ -1,0 +1,12 @@
+dept_id,dept_name,short_name,headcount,adoption_multiplier,ccaf_ref_adoption_pct,reg_profile,description
+OPERATIONS,Operations & Loan Processing,Operations,1950,1.12,78,High,"Domestic promotional loans, grant administration, disbursement, and collateral servicing."
+IT,IT & Digital Technology,IT,1450,1.22,72,Moderate,"Core banking platforms, cloud infrastructure, data/AI engineering, and cybersecurity."
+CLIENT_ADVISORY,Client Advisory & Business Units,Client Advisory,1180,0.98,67,Moderate,"Domestic SME (Mittelstand), municipal, export & project finance relationship management."
+RISK,Risk Management & Credit,Risk Mgmt,920,0.92,54,Very High,"Credit underwriting, market/liquidity/ESG risk, model validation, and CRR/MaRisk oversight."
+FINANCE,Finance & Accounting,Finance,780,0.86,37,High,"Treasury, capital markets funding ops, IFRS/HGB reporting, general ledger, and ALM."
+COMPLIANCE,"Compliance, AML & Legal",Compliance,640,0.82,43,Very High,"KYC/AML, sanctions screening, BaFin/MaRisk compliance, EU AI Act governance, and legal counsel."
+PROCUREMENT_SERVICES,Procurement & Corporate Services,Procurement,580,0.96,55,Low-Moderate,"Strategic sourcing, vendor management, tendering, facilities, and corporate services."
+CONTROLLING,Controlling & FP&A,Controlling,520,1.04,75,Moderate,"Cost controlling, budgeting/forecasting, KPI dashboards, and St. Gallen AI management control."
+HR,Human Resources,HR,440,0.84,45,High,"Recruiting & CV screening, learning/reskilling, payroll, and works council relations."
+STRATEGY,Strategy & Sustainability,Strategy,310,0.96,49,Low-Moderate,"Corporate strategy, ESG/green transition policy, innovation lab, and executive staff."
+INTERNAL_AUDIT,Internal Audit,Internal Audit,230,0.8,33,Very High,"Independent third line of defense covering credit, IT, compliance, and AI audits."

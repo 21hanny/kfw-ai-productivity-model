@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KfW Bank — AI Time-Savings &amp; Efficiency Model (N = 9,000)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="chart-tooltip" class="chart-tooltip" aria-hidden="true"></div>
+
+  <!-- Top Corporate Header -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="kfw-logo" aria-label="KfW logo">
+        <span class="kfw-logo-mark">KfW</span>
+        <span class="kfw-logo-bar"></span>
+      </div>
+      <div class="topbar-titles">
+        <h1>AI Time-Savings &amp; Efficiency Model</h1>
+        <p class="topbar-subtitle"><strong>9,000</strong> Synthetic Employees · 11 Departments · 55 Tasks · Formula: <strong>a × w × R × α</strong></p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="mode-switch" role="group" aria-label="Model mode">
+        <button id="mode-pure" class="mode-btn active" data-mode="pure" title="Strict 4-factor multiplication: a × w × R × α">Pure 4-Factor</button>
+        <button id="mode-adjusted" class="mode-btn" data-mode="adjusted" title="Adds human QA review overhead &amp; reskilling readiness lift">Real-World QA</button>
+      </div>
+      <button id="btn-export-quick" class="btn-secondary" title="Export current 9,000-employee time-savings CSV">
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3v10m0 0-3.5-3.5M10 13l3.5-3.5M4 15.5h12"/></svg>
+        Export CSV
+      </button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <!-- Persistent Left Control Rail -->
+    <aside class="control-rail" aria-label="Model controls">
+      <div class="rail-section">
+        <div class="rail-label-row">
+          <span class="rail-label">Scenario Presets</span>
+          <button id="btn-reset" class="link-btn">Reset</button>
+        </div>
+        <div class="preset-grid">
+          <button class="preset-btn" data-preset="conservative">Conservative</button>
+          <button class="preset-btn active" data-preset="base">CCAF Base 45%</button>
+          <button class="preset-btn" data-preset="ambitious">AI-Mature 74%</button>
+          <button class="preset-btn" data-preset="theoretical">No Reg (R = 1)</button>
+        </div>
+        <button class="preset-btn full-w" data-preset="forbidden" style="margin-top:6px">AI Forbidden Test (R = 0 → 0% saved)</button>
+      </div>
+
+      <div class="rail-section">
+        <label class="rail-label" for="dept-filter">Active Scope / Department</label>
+        <select id="dept-filter" class="select-input">
+          <option value="ALL">All KfW Departments (9,000 emp)</option>
+        </select>
+      </div>
+
+      <div class="rail-section">
+        <div class="rail-label-row">
+          <span class="rail-label">4 Multiplied Factors</span>
+          <span class="pill-mini">a · w · R · α</span>
+        </div>
+
+        <!-- Factor 1: Automation Rate % -->
+        <div class="control-item">
+          <div class="control-header">
+            <label for="sl-auto">Automation Rate <span class="math-sym">Δa</span></label>
+            <span id="val-auto" class="control-val">±0 pp</span>
+          </div>
+          <input id="sl-auto" type="range" min="-30" max="30" step="1" value="0" />
+          <div class="control-hint">Task % time reduction if unconstrained (<span id="hint-avg-a">avg 55.7%</span>)</div>
+        </div>
+
+        <!-- Factor 2: Task Share % -->
+        <div class="control-item">
+          <div class="control-header">
+            <label for="sl-mix">Task Share Mix <span class="math-sym">w<sub>i,k</sub></span></label>
+            <span id="val-mix" class="control-val">Baseline</span>
+          </div>
+          <select id="sl-mix" class="select-input compact">
+            <option value="baseline">Baseline Role Mix (Σw = 100%)</option>
+            <option value="routine">Routine/Doc Heavy (+25% high-a share)</option>
+            <option value="judgment">Advisory/Judgment Focus (+35% human)</option>
+            <option value="rebalanced">Post-AI Rebalanced (low-a +18%)</option>
+          </select>
+          <div class="control-hint">Fraction of working time spent on each task (Σ<em>w</em> = 100%)</div>
+        </div>
+
+        <!-- Factor 3: Regulation Factor R (1 = no reg, 0 = forbidden) -->
+        <div class="control-item">
+          <div class="control-header">
+            <label for="sl-reg">Regulation Factor <span class="math-sym">ΔR</span></label>
+            <span id="val-reg" class="control-val">±0.00</span>
+          </div>
+          <input id="sl-reg" type="range" min="-100" max="100" step="1" value="0" />
+          <div class="control-hint"><strong>1.00 = no regulation · 0.00 = AI forbidden</strong> (<span id="hint-avg-r">avg R = 0.64</span>)</div>
+        </div>
+
+        <!-- Factor 4: KfW AI Adoption Rate -->
+        <div class="control-item">
+          <div class="control-header">
+            <label for="sl-adoption">KfW Adoption Factor <span class="math-sym">α</span></label>
+            <span id="val-adoption" class="control-val">45%</span>
+          </div>
+          <input id="sl-adoption" type="range" min="0" max="100" step="1" value="45" />
+          <div class="control-hint">CCAF Trad-FI base ≈ 45%; scaled by dept mult. &amp; readiness <em>q<sub>i</sub></em></div>
+        </div>
+      </div>
+
+      <!-- Optional Real-World QA & Reskilling Layer -->
+      <div id="adjusted-controls" class="rail-section hidden">
+        <div class="rail-label-row">
+          <span class="rail-label">Real-World Friction Layer</span>
+          <span class="pill-mini amber">Active</span>
+        </div>
+
+        <div class="control-item">
+          <div class="control-header">
+            <label for="sl-qa">Human QA / Review Tax <span class="math-sym">γ</span></label>
+            <span id="val-qa" class="control-val">14%</span>
+          </div>
+          <input id="sl-qa" type="range" min="0" max="40" step="1" value="14" />
+          <div class="control-hint">Time spent verifying AI output (70% CCAF hallucination risk)</div>
+        </div>
+
+        <div class="control-item">
+          <div class="control-header">
+            <label for="sl-real">Usable Time Capture <span class="math-sym">ρ</span></label>
+            <span id="val-real" class="control-val">85%</span>
+          </div>
+          <input id="sl-real" type="range" min="30" max="100" step="1" value="85" />
+          <div class="control-hint">Share of saved time actually converted into productive output</div>
+        </div>
+
+        <div class="control-item">
+          <div class="control-header">
+            <label for="sl-reskill">Reskilling Readiness Lift</label>
+            <span id="val-reskill" class="control-val">0%</span>
+          </div>
+          <input id="sl-reskill" type="range" min="0" max="100" step="5" value="0" />
+          <div class="control-hint">Vyas (2026) &amp; Fouarge et al. (2025): shifts <em>q<sub>i</sub></em> toward AI-Mature</div>
+        </div>
+      </div>
+
+      <!-- Live Scope Footer -->
+      <div class="rail-section rail-summary">
+        <div class="rail-stat"><span>Active Headcount</span><strong id="rail-n">9,000</strong></div>
+        <div class="rail-stat"><span>Baseline FTE</span><strong id="rail-fte">8,304.8</strong></div>
+        <div class="rail-stat"><span>Total Hrs / Yr</span><strong id="rail-hrs">14.28M</strong></div>
+        <div class="rail-stat"><span>Avg Net Hrs / Wk</span><strong id="rail-wk">30.5 hrs</strong></div>
+        <div class="rail-perf">Live compute: <span id="rail-ms">2.0</span> ms (9,000 rows)</div>
+      </div>
+    </aside>
+
+    <!-- Main Analytical Content -->
+    <main class="main-content">
+      <!-- Persistent Time-Savings KPI Strip (NO money!) -->
+      <section class="kpi-strip" aria-label="Key time-savings metrics">
+        <div class="kpi-card highlight">
+          <div class="kpi-label">Working Time Saved <span class="math-sym">G</span></div>
+          <div id="kpi-g" class="kpi-value">16.59%</div>
+          <div id="kpi-g-sub" class="kpi-sub">of 14.28M total working hrs/yr</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Efficiency Gain <span class="math-sym">P</span></div>
+          <div id="kpi-p" class="kpi-value">+19.90%</div>
+          <div class="kpi-sub">Throughput boost: <em>G / (1 − G)</em></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Saved / Employee / Week</div>
+          <div id="kpi-hrswk" class="kpi-value">5.07 hrs</div>
+          <div id="kpi-hrswk-sub" class="kpi-sub">of 30.5 net hrs/wk avg</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Hours Saved / Yr</div>
+          <div id="kpi-hrsyr" class="kpi-value">2.37M hrs</div>
+          <div id="kpi-hrsyr-sub" class="kpi-sub">1,378 FTE time equivalent</div>
+        </div>
+        <div class="kpi-card warn-border">
+          <div class="kpi-label">Avg Reg. Factor <span class="math-sym">R̄</span></div>
+          <div id="kpi-reg" class="kpi-value">0.64</div>
+          <div id="kpi-reg-sub" class="kpi-sub">1.00 = free · 0.00 = forbidden</div>
+        </div>
+      </section>
+
+      <!-- Tab Navigation -->
+      <nav class="tab-bar" role="tablist" aria-label="Dashboard views">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="overview">Executive Overview</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="departments">Task Calculator &amp; Matrix</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="sensitivity">Sensitivity &amp; Scenarios</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="employees">9,000 Employee Explorer</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="evidence">Papers &amp; Evidence</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="methodology">Formula &amp; Export</button>
+      </nav>
+
+      <!-- ==================== TAB 1: EXECUTIVE OVERVIEW ==================== -->
+      <section id="tab-overview" class="tab-panel active" role="tabpanel">
+        <!-- Worked Single-Task Interactive Multiplication Card (CV Screening default!) -->
+        <div class="card equation-card">
+          <div class="equation-head">
+            <div>
+              <h2>Live 4-Factor Task Time-Savings Calculator</h2>
+              <p class="card-sub">Pick any banking task below to inspect the exact multiplication: <strong>Automation % × Task Share % × Regulation Factor (R) × KfW Adoption %</strong></p>
+            </div>
+            <div class="example-pills" id="example-pills">
+              <button class="ex-pill active" data-dept="HR" data-k="0">CV Screening (60%)</button>
+              <button class="ex-pill" data-dept="IT" data-k="0">IT Code Gen (68%)</button>
+              <button class="ex-pill" data-dept="OPERATIONS" data-k="0">Loan Intake (72%)</button>
+              <button class="ex-pill" data-dept="COMPLIANCE" data-k="4">BaFin SAR (R=0.20)</button>
+              <select id="calc-task-select" class="select-input compact calc-task-select" aria-label="Select any of 55 banking tasks"></select>
+            </div>
+          </div>
+
+          <div class="formula-box">
+            <div class="calc-task-row">
+              <strong id="calc-task-title">HR — CV screening, JDs &amp; interview scheduling</strong>
+              <span id="calc-task-note" class="calc-note-tag">EU AI Act Annex III employment</span>
+            </div>
+            <div class="formula-live">
+              <span class="var-chip v-a"><em>a</em> = <strong id="calc-a">60%</strong></span> ×
+              <span class="var-chip v-w"><em>w</em> = <strong id="calc-w">24%</strong></span> ×
+              <span class="var-chip v-r"><em>R</em> = <strong id="calc-R">0.40</strong></span> ×
+              <span class="var-chip v-alpha"><em>α</em> = <strong id="calc-alpha">37.8%</strong></span>
+              <span id="calc-extra-wrap" class="hidden"> × <span class="var-chip v-adj"><strong id="calc-adj">73.1%</strong></span></span>
+              <span class="eq-arrow">=</span>
+              <span class="eq-result" id="calc-total">2.18% of total HR time</span>
+              <span class="calc-task-eff" id="calc-task-eff">On this task: <strong>−9.1% time</strong> (<strong>+10.0% eff.</strong>) · vs. −60% if R=1 &amp; α=100%</span>
+            </div>
+            <div class="calc-equiv-note">Time ↔ Efficiency guide: <strong>28.6%</strong> less time = <strong>+40.0%</strong> more efficiency · <strong>50.0%</strong> less time = <strong>+100%</strong> (2× speed) · <strong>60.0%</strong> less time = <strong>+150%</strong> (2.5× speed)</div>
+            <!-- Visual comparison bar: Before vs After on this task -->
+            <div class="task-ba-grid">
+              <div class="ba-item">
+                <span>Weekly hrs on task (before AI)</span>
+                <div class="ba-track"><div id="ba-before" class="ba-fill before" style="width:100%"></div></div>
+                <strong id="ba-before-lbl">7.5 hrs/wk</strong>
+              </div>
+              <div class="ba-item">
+                <span>Weekly hrs on task (with AI + R + α)</span>
+                <div class="ba-track"><div id="ba-after" class="ba-fill after" style="width:91%"></div></div>
+                <strong id="ba-after-lbl">6.8 hrs/wk</strong>
+              </div>
+              <div class="ba-item">
+                <span>If unconstrained (R = 1, α = 100%)</span>
+                <div class="ba-track"><div id="ba-uncon" class="ba-fill uncon" style="width:40%"></div></div>
+                <strong id="ba-uncon-lbl">3.0 hrs/wk</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Waterfall Bridge -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Time-Savings Bridge (% of Working Time)</h3>
+                <p class="card-sub">From theoretical automation (<em>a × w</em>) down to realized time saved (<em>a × w × R × α</em>)</p>
+              </div>
+              <span class="unit-tag">% of hrs</span>
+            </div>
+            <div id="chart-waterfall" class="chart-wrap"></div>
+          </div>
+
+          <!-- Analytical Takeaways -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Key Time-Savings Takeaways</h3>
+                <p class="card-sub">Bank-wide averages across all 9,000 employees + scientific context</p>
+              </div>
+              <span class="unit-tag">Live</span>
+            </div>
+            <div id="insights-list" class="insights-list"></div>
+          </div>
+        </div>
+
+        <!-- Department Comparison Chart -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Department Breakdown: Time Saved vs. Efficiency Gain &amp; Regulatory Limit</h3>
+              <p class="card-sub">Click any department bar to filter the entire model or jump to its tasks</p>
+            </div>
+            <div class="legend-inline">
+              <span><i class="dot" style="background:#003B73"></i>Saved (a·w·R·α)</span>
+              <span><i class="dot" style="background:#60A5FA"></i>Adoption Gap</span>
+              <span><i class="dot" style="background:#F59E0B"></i>Blocked by R &lt; 1</span>
+            </div>
+          </div>
+          <div id="chart-dept-bars" class="chart-wrap"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Time Saved by KfW Location</h3>
+                <p class="card-sub">% of working time saved and FTE-equivalent hours across offices</p>
+              </div>
+            </div>
+            <div id="chart-locations" class="chart-wrap"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Time Saved by Role Band / Seniority</h3>
+                <p class="card-sub">Nurski &amp; Ruer (2024) &amp; Fouarge et al. (2025): junior roles see larger gains</p>
+              </div>
+            </div>
+            <div id="chart-bands" class="chart-wrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: TASK CALCULATOR & MATRIX ==================== -->
+      <section id="tab-departments" class="tab-panel" role="tabpanel">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Department Task Matrix — Edit a, w, and R Directly</h2>
+              <p class="card-sub">Adjust <strong>Automation Rate (a)</strong>, <strong>Task Share (w)</strong>, and <strong>Regulation Factor (R: 1=free, 0=forbidden)</strong> for any task. Updates all employees in that department immediately.</p>
+            </div>
+            <button id="btn-reset-tasks" class="btn-secondary small">Restore Task Defaults</button>
+          </div>
+          <div id="dept-chips" class="dept-chips"></div>
+        </div>
+
+        <div id="dept-detail-summary" class="dept-summary-bar"></div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 id="task-table-title">Task Matrix</h3>
+              <p class="card-sub" id="task-table-desc"></p>
+            </div>
+            <div id="task-w-check" class="weight-pill ok">Σ w = 100.0%</div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table task-table">
+              <thead>
+                <tr>
+                  <th style="min-width:170px">Task &amp; Empirical Note</th>
+                  <th>Tier / Auton.</th>
+                  <th style="min-width:94px">Auto <em>a<sub>k</sub></em></th>
+                  <th style="min-width:94px">Share <em>w<sub>k</sub></em></th>
+                  <th style="min-width:96px">Reg <em>R<sub>k</sub></em> (0–1)</th>
+                  <th class="num">Task −%</th>
+                  <th class="num">Task Eff +%</th>
+                  <th class="num">Total <em>g<sub>k</sub></em></th>
+                  <th class="num">Hrs/Yr</th>
+                </tr>
+              </thead>
+              <tbody id="task-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Working Time Share vs. Time Saved</h3>
+                <p class="card-sub">Where hours are spent (<em>w<sub>k</sub></em>) vs. actual share saved (<em>a<sub>k</sub>·w<sub>k</sub>·R<sub>k</sub>·α</em>)</p>
+              </div>
+            </div>
+            <div id="chart-task-compare" class="chart-wrap"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Automation Potential (<em>a<sub>k</sub></em>) vs. Regulation Factor (<em>R<sub>k</sub></em>)</h3>
+                <p class="card-sub">Bubble size = task time share (<em>w<sub>k</sub></em>). Top-right = high savings &amp; legally allowed</p>
+              </div>
+            </div>
+            <div id="chart-task-bubble" class="chart-wrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: SENSITIVITY & SCENARIOS ==================== -->
+      <section id="tab-sensitivity" class="tab-panel" role="tabpanel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Tornado Sensitivity (±10 pp / ±0.10 Shift)</h3>
+                <p class="card-sub">Impact on Total Time Saved (percentage points) around active settings</p>
+              </div>
+              <span class="unit-tag">Δ pp</span>
+            </div>
+            <div id="chart-tornado" class="chart-wrap"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Phase Heatmap: Adoption (α) vs. Regulation Shift (ΔR)</h3>
+                <p class="card-sub">Click any cell to jump directly to that (α, ΔR) operating point</p>
+              </div>
+              <span class="unit-tag">% Saved</span>
+            </div>
+            <div id="chart-heatmap" class="heatmap-wrap"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Multi-Year Time-Savings S-Curve (2026–2030)</h3>
+              <p class="card-sub">Logistic adoption ramp-up: <em>α(t) = α<sub>max</sub> / (1 + e<sup>−k(t − t<sub>0</sub>)</sup>)</em> — projected % working time saved</p>
+            </div>
+            <div class="scurve-controls">
+              <label>Peak α<sub>max</sub>: <strong id="val-smax">80%</strong>
+                <input id="sl-smax" type="range" min="40" max="98" step="2" value="80" />
+              </label>
+              <label>Midpoint t<sub>0</sub>: <strong id="val-st0">2027.8</strong>
+                <input id="sl-st0" type="range" min="2026.5" max="2029.5" step="0.1" value="2027.8" />
+              </label>
+              <label>Steepness k: <strong id="val-sk">1.2</strong>
+                <input id="sl-sk" type="range" min="0.5" max="2.5" step="0.1" value="1.2" />
+              </label>
+            </div>
+          </div>
+          <div id="chart-scurve" class="chart-wrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Side-by-Side Scenario Comparison</h3>
+              <p class="card-sub">Standard benchmarks compared against your live run (including R=1 free &amp; R=0 forbidden bounds)</p>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Scenario</th>
+                  <th class="num">Adopt <em>α</em></th>
+                  <th class="num">Auto <em>Δa</em></th>
+                  <th class="num">Avg <em>R</em></th>
+                  <th class="num">Theo. Max</th>
+                  <th class="num">Time Saved <em>G</em></th>
+                  <th class="num">Eff. Gain <em>P</em></th>
+                  <th class="num">Hrs/Emp/Wk</th>
+                  <th class="num">Total Hrs/Yr</th>
+                  <th class="num">FTE Eq.</th>
+                </tr>
+              </thead>
+              <tbody id="scenario-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: 9,000 EMPLOYEE EXPLORER ==================== -->
+      <section id="tab-employees" class="tab-panel" role="tabpanel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Individual Time-Saved Distribution (<em>G<sub>i</sub></em>)</h3>
+                <p class="card-sub">Exact histogram across <strong id="hist-n">9,000</strong> employees</p>
+              </div>
+              <div id="dist-stats-pills" class="dist-pills"></div>
+            </div>
+            <div id="chart-histogram" class="chart-wrap"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Adoption Factor (α<sub>i</sub>) vs. Time Saved (G<sub>i</sub>)</h3>
+                <p class="card-sub">All <strong id="scat-n">9,000</strong> employees plotted live; hover any dot to inspect</p>
+              </div>
+              <span class="unit-tag">Canvas · Live</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="canvas-scatter"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Synthetic Employee Dataset Explorer (9,000 Rows)</h3>
+              <p class="card-sub">Live row-level output of <em>a × w × R × α</em> — hours saved per week, per year, and efficiency gain %</p>
+            </div>
+            <div class="table-toolbar">
+              <input id="emp-search" type="search" class="search-input" placeholder="Search ID, dept, band, prep..." />
+              <select id="emp-sort" class="select-input compact">
+                <option value="g_desc">Sort: Time Saved G (High → Low)</option>
+                <option value="g_asc">Sort: Time Saved G (Low → High)</option>
+                <option value="hrs_desc">Sort: Hrs Saved / Wk (High → Low)</option>
+                <option value="alpha_desc">Sort: Adoption α (High → Low)</option>
+                <option value="id_asc">Sort: Employee ID</option>
+              </select>
+              <button id="btn-export-filtered" class="btn-secondary small">Export Filtered CSV</button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table emp-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Dept</th>
+                  <th>Role Band</th>
+                  <th>Prep.</th>
+                  <th class="num">FTE</th>
+                  <th class="num">Avg <em>a<sub>i</sub></em></th>
+                  <th class="num">Avg <em>R<sub>i</sub></em></th>
+                  <th class="num">Adopt <em>α<sub>i</sub></em></th>
+                  <th class="num">Saved <em>G<sub>i</sub></em></th>
+                  <th class="num">Eff. +<em>P<sub>i</sub></em></th>
+                  <th class="num">Hrs/Wk</th>
+                  <th class="num">Hrs/Yr</th>
+                </tr>
+              </thead>
+              <tbody id="emp-table-body"></tbody>
+            </table>
+          </div>
+          <div class="pagination-bar">
+            <span id="page-info">Showing 1–25 of 9,000</span>
+            <div class="page-controls">
+              <button id="page-prev" class="btn-secondary small">← Prev</button>
+              <span id="page-num" class="page-num">Page 1</span>
+              <button id="page-next" class="btn-secondary small">Next →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: PAPERS & EVIDENCE ==================== -->
+      <section id="tab-evidence" class="tab-panel" role="tabpanel">
+        <div class="evidence-hero">
+          <div class="ev-stat">
+            <span>CCAF (2026) Sample</span>
+            <strong>628</strong>
+            <small>institutions · 149 traditional FIs</small>
+          </div>
+          <div class="ev-stat">
+            <span>Field Time Reduction</span>
+            <strong>−10%</strong>
+            <small>call handling time via AI coaching (IZA 18224)</small>
+          </div>
+          <div class="ev-stat">
+            <span>Hallucination Risk</span>
+            <strong>70%</strong>
+            <small>of both industry &amp; regulators flag it (CCAF)</small>
+          </div>
+          <div class="ev-stat">
+            <span>Apprenticeship Lift</span>
+            <strong>+14%</strong>
+            <small>new apprenticeships with AI (Muehlemann 2024)</small>
+          </div>
+        </div>
+
+        <!-- Complete Literature Matrix from Tobias & Zain -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Official KfW Group Workforce Benchmark (2025) &amp; EU AI Act Timeline</h2>
+              <p class="card-sub">Source: <a class="paper-link" href="https://www.kfw.de/About-KfW/Reporting-Portal/Berichterstattung-2025_EN/Mitarbeiterinnen-und-Mitarbeiter/" target="_blank" rel="noopener">KfW Reporting Portal 2025</a> · Prototype uses <strong>9,000</strong> synthetic rows calibrated to KfW’s <strong>27.1%</strong> part-time share</p>
+            </div>
+            <span class="badge-blue">Official KfW + EBA</span>
+          </div>
+          <div id="ev-kfw-official"></div>
+          <div id="ev-eu-timeline" style="margin-top:14px"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Peer-Reviewed &amp; Academic Literature Matrix (Tobias &amp; Zain)</h2>
+              <p class="card-sub">Tier 1: Scientific Sources — mapped directly to the 4 multiplied factors (<strong>a · w · R · α</strong>)</p>
+            </div>
+            <span class="badge-blue">24 Papers · 17 Rows</span>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="min-width:210px">Paper &amp; Authors</th>
+                  <th>Year / Venue</th>
+                  <th>By</th>
+                  <th>Maps To</th>
+                  <th style="min-width:280px">Key Empirical Finding Used in Model</th>
+                </tr>
+              </thead>
+              <tbody id="tz-papers-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Semi-Scientific &amp; Consulting Benchmarks (Sourabh)</h2>
+              <p class="card-sub">Tier 2: Business consulting insights (McKinsey, BCG, Bain) — clearly separated from peer-reviewed studies</p>
+            </div>
+            <span class="badge-blue amber">Tier 2 · Consulting</span>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="min-width:220px">Publication &amp; Authors</th>
+                  <th>Org / Date</th>
+                  <th>Maps To</th>
+                  <th style="min-width:290px">Key Benchmark / Insight</th>
+                </tr>
+              </thead>
+              <tbody id="consulting-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Source Taxonomy: Regulatory, Observatories, Databases &amp; Data Repositories</h2>
+              <p class="card-sub">Tier 3: Official portals, live KfW labor-demand links, scientific search platforms &amp; open data repositories</p>
+            </div>
+          </div>
+          <div id="ev-taxonomy"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>CCAF (2026) Use-Case Adoption vs. KfW Model</h3>
+                <p class="card-sub">Published industry % adopting (Pilot + Full Deployment, Fig. 2.0)</p>
+              </div>
+              <span class="unit-tag">% Firms</span>
+            </div>
+            <div id="chart-ev-usecases" class="chart-wrap"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Top AI Risks &amp; Explainability Gap</h3>
+                <p class="card-sub">CCAF (2026) Fig. 6.0 — why <em>R &lt; 1</em> and human review matter in banking</p>
+              </div>
+              <div class="legend-inline">
+                <span><i class="dot" style="background:#059669"></i>Industry</span>
+                <span><i class="dot" style="background:#DC2626"></i>Vendor</span>
+                <span><i class="dot" style="background:#003B73"></i>Regulator</span>
+              </div>
+            </div>
+            <div id="chart-ev-risks" class="chart-wrap"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Workforce Preparedness (CCAF Fig. 3.3)</h3>
+                <p class="card-sub">Traditional FIs (baseline of our 9,000 rows) vs. AI-Mature Firms</p>
+              </div>
+            </div>
+            <div id="chart-ev-prep" class="chart-wrap"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>6-Stage "Reskill–Redeploy–Retain" Framework</h3>
+                <p class="card-sub">Vyas (2026) &amp; IZA 17554 — reallocating <strong id="ev-freed-fte">1,378</strong> FTE-eq. saved hours</p>
+              </div>
+            </div>
+            <div id="ev-reskill-stages" class="reskill-grid"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Primary Reports &amp; Supporting References</h2>
+              <p class="card-sub">Core uploaded PDFs plus secondary studies synthesized in the model</p>
+            </div>
+          </div>
+          <div id="ev-bibliography" class="bib-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 6: FORMULA & EXPORT ==================== -->
+      <section id="tab-methodology" class="tab-panel" role="tabpanel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Monte Carlo Uncertainty (1,000 Runs)</h3>
+                <p class="card-sub">Perturbs <em>a</em> (±6 pp), <em>R</em> (±0.07), and <em>α</em> (±8 pp) around active parameters</p>
+              </div>
+              <button id="btn-run-mc" class="btn-primary small">Re-run 1,000 Sims</button>
+            </div>
+            <div id="mc-summary" class="mc-summary"></div>
+            <div id="chart-mc" class="chart-wrap"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Data &amp; Model Export Center</h3>
+                <p class="card-sub">Download audit-ready time-savings snapshots (CSV &amp; JSON)</p>
+              </div>
+            </div>
+            <div class="export-list">
+              <div class="export-item">
+                <div>
+                  <strong>Model Summary (JSON)</strong>
+                  <p>Active 4-factor parameters, KPIs, department rollups &amp; live partial derivatives.</p>
+                </div>
+                <button id="btn-exp-json" class="btn-secondary small">Download JSON</button>
+              </div>
+              <div class="export-item">
+                <div>
+                  <strong>Task Catalog &amp; Factors (CSV)</strong>
+                  <p>All 55 banking tasks with <em>a</em>, <em>w</em>, <em>R</em>, task % reduction, efficiency +% &amp; hrs saved.</p>
+                </div>
+                <button id="btn-exp-tasks" class="btn-secondary small">Download CSV</button>
+              </div>
+              <div class="export-item">
+                <div>
+                  <strong>Full 9,000-Employee Output (CSV)</strong>
+                  <p>Row-level time saved (<em>G<sub>i</sub></em>), efficiency gain (<em>P<sub>i</sub></em>), hrs/wk &amp; hrs/yr saved.</p>
+                </div>
+                <button id="btn-exp-all-emp" class="btn-primary small">Download 9,000 Rows</button>
+              </div>
+            </div>
+            <div class="callout-note">
+              <strong>Reproducible Python Model:</strong> Run <code>generate_data.py</code> and <code>model.py</code> to regenerate the dataset or verify every KPI externally.
+            </div>
+          </div>
+        </div>
+
+        <div class="card prose-card">
+          <h2>Formal Mathematical Specification</h2>
+          <div class="spec-grid">
+            <div>
+              <h4>1. Core 4-Factor Multiplicative Model</h4>
+              <div class="code-formula">Task-Level Time Reduction (%) = a_{i,k} × R_{d,k} × α_i
+Task Share of Total Time Saved = a_{i,k} × w_{i,k} × R_{d,k} × α_i
+
+Total Working Time Saved (G_i) = Σ_{k=1..5} ( a_{i,k} × w_{i,k} × R_{d,k} × α_i )
+
+Where:
+  a_{i,k} ∈ [0, 1]  Automation Rate (% time reduced if unconstrained)
+  w_{i,k} ∈ [0, 1]  Task Share of Working Time  (Σ w_{i,k} = 1)
+  R_{d,k} ∈ [0, 1]  Regulation Factor  (1.0 = No Reg | 0.0 = Forbidden)
+  α_i     ∈ [0, 1]  KfW AI Adoption = clip(α_bank × m_d × q_i, 0, 1)
+
+Derived Efficiency Metrics:
+  Efficiency Gain (P_i)      = G_i / (1 − G_i)
+    • 28.6% time saved  ⇒  +40.0% more efficiency
+    • 60.0% time saved  ⇒ +150.0% more efficiency
+  Hours Saved / Emp / Week   = (Annual Hours_i / 52) × G_i
+  FTE Time Equivalent        = Σ (Annual Hours_i × G_i) / 1,720</div>
+            </div>
+            <div>
+              <h4>2. Live Partial Derivatives (Marginal Time Saved)</h4>
+              <div class="code-formula" id="elasticity-live">Loading live sensitivities...</div>
+              <h4>3. Regulation Factor Scale (<em>R</em>) — Scenario-Based</h4>
+              <ul class="clean-list">
+                <li><strong>R = 1.00 (No Regulation):</strong> 100% of technical automation rate is permissible.</li>
+                <li><strong>R = 0.70–0.85 (Minimal Risk):</strong> Internal docs, IT coding, FP&amp;A consolidation, desk research.</li>
+                <li><strong>R = 0.45–0.69 (Limited / DORA):</strong> Client briefing prep, KYC horizon scanning, credit memo drafts.</li>
+                <li><strong>R = 0.20–0.44 (High-Risk Annex III):</strong> CV screening (<code>R=0.40</code>), credit scoring (<code>R=0.32</code>), BaFin SAR sign-off (<code>R=0.20</code>).</li>
+                <li><strong>R = 0.00 (AI Forbidden):</strong> 0% time saved regardless of automation rate or adoption.</li>
+              </ul>
+              <div class="callout-warn">
+                <strong>Prototype Disclaimer:</strong> All 9,000 employee rows, task shares, automation rates, and regulation factors are <strong>synthetic illustrative inputs</strong> calibrated conceptually to the cited literature—not audited KfW internal metrics or legal advice.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="data/kfw_model_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
